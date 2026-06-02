@@ -1,0 +1,35 @@
+<!-- Sidebar Component -->
+<div class="w-64 bg-white shadow-lg min-h-screen p-6 fixed left-0 top-0 h-screen overflow-y-auto">
+    <!-- Logo -->
+    <div class="mb-8">
+        <div class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">QueueFlow</div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="space-y-2">
+        <a href="{% url 'pickup:dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-indigo-50 text-indigo-700 font-medium{% endif %}">
+            <i class="fas fa-tachometer-alt w-5"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{% url 'pickup:my_queue' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors {% if request.resolver_match.url_name == 'my_queue' %}bg-indigo-50 text-indigo-700 font-medium{% endif %}">
+            <i class="fas fa-list w-5"></i>
+            <span>My Queue</span>
+        </a>
+        <a href="{% url 'pickup:history' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors {% if request.resolver_match.url_name == 'history' %}bg-indigo-50 text-indigo-700 font-medium{% endif %}">
+            <i class="fas fa-history w-5"></i>
+            <span>History</span>
+        </a>
+        <a href="{% url 'pickup:settings' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors {% if request.resolver_match.url_name == 'settings' %}bg-indigo-50 text-indigo-700 font-medium{% endif %}">
+            <i class="fas fa-cog w-5"></i>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <!-- Sign Out (Footer) -->
+    <div class="absolute bottom-6 left-0 right-0 px-6">
+        <a href="{% url 'pickup:logout' %}" class="flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+            <i class="fas fa-sign-out-alt w-5"></i>
+            <span>Sign Out</span>
+        </a>
+    </div>
+</div>

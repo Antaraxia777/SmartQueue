@@ -4,21 +4,10 @@
 {% block content %}
 <div class="flex">
     <!-- Sidebar -->
-    <div class="w-64 bg-white shadow-lg min-h-screen p-6">
-        <div class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-8">QueueFlow</div>
-        <nav class="space-y-2">
-            <a href="{% url 'pickup:dashboard' %}" class="flex items-center gap-3 px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-medium"><i class="fas fa-tachometer-alt w-5"></i>Dashboard</a>
-            <a href="{% url 'pickup:my_queue' %}" class="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"><i class="fas fa-list w-5"></i>My Queue</a>
-            <a href="{% url 'pickup:history' %}" class="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"><i class="fas fa-history w-5"></i>History</a>
-            <a href="{% url 'pickup:settings' %}" class="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50"><i class="fas fa-cog w-5"></i>Settings</a>
-        </nav>
-        <div class="absolute bottom-6 w-52">
-            <a href="{% url 'pickup:logout' %}" class="flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg"><i class="fas fa-sign-out-alt"></i>Sign Out</a>
-        </div>
-    </div>
+    {% include 'pickup/sidebar.html' %}
 
     <!-- Main Content -->
-    <div class="flex-1 p-8">
+    <div class="flex-1 p-8 ml-64">
         <div class="flex justify-between items-start mb-6">
             <div>
                 <h1 class="text-3xl font-bold text-white">My Dashboard</h1>
@@ -32,10 +21,22 @@
 
         <!-- Stats Cards (static from context) -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow p-6"><div class="text-3xl font-bold text-indigo-600">{{ total_pickups }}</div><div class="text-gray-500">Total Pickups</div><div class="text-sm text-green-600">+3 this month</div></div>
-            <div class="bg-white rounded-xl shadow p-6"><div class="text-3xl font-bold text-indigo-600">{{ completed_pickups }}</div><div class="text-gray-500">Completed</div><div class="text-sm text-green-600">{{ completion_rate }}% rate</div></div>
+            <a href="{% url 'pickup:my_queue' %}" class="group block bg-white rounded-xl shadow p-6 hover:-translate-y-1 transition-transform">
+                <div class="text-3xl font-bold text-indigo-600">{{ total_pickups }}</div>
+                <div class="text-gray-500">Total Pickups</div>
+                <div class="text-sm text-green-600 group-hover:text-green-700">+3 this month</div>
+            </a>
+            <a href="{% url 'pickup:history' %}" class="group block bg-white rounded-xl shadow p-6 hover:-translate-y-1 transition-transform">
+                <div class="text-3xl font-bold text-indigo-600">{{ completed_pickups }}</div>
+                <div class="text-gray-500">Completed</div>
+                <div class="text-sm text-green-600 group-hover:text-green-700">{{ completion_rate }}% rate</div>
+            </a>
             <div class="bg-white rounded-xl shadow p-6"><div class="text-3xl font-bold text-indigo-600">{{ avg_wait_time }} min</div><div class="text-gray-500">Avg Wait Time</div><div class="text-sm text-red-600">-2 min avg</div></div>
-            <div class="bg-white rounded-xl shadow p-6"><div class="text-3xl font-bold text-indigo-600">{{ this_month_pickups }}</div><div class="text-gray-500">This Month</div><div class="text-sm text-yellow-600">{{ pending_this_month }} pending</div></div>
+            <a href="{% url 'pickup:history' %}" class="group block bg-white rounded-xl shadow p-6 hover:-translate-y-1 transition-transform">
+                <div class="text-3xl font-bold text-indigo-600">{{ this_month_pickups }}</div>
+                <div class="text-gray-500">This Month</div>
+                <div class="text-sm text-yellow-600 group-hover:text-yellow-700">{{ pending_this_month }} pending</div>
+            </a>
         </div>
 
         <!-- Active Queue (real-time polling) -->
@@ -153,18 +154,18 @@
                 </select>
             </div>
             <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-semibold mb-2">Jumlah Koli</label>
+                <label class="block text-gray-700 text-sm font-semibold mb-2">Jumlah Box</label>
                 <select name="quantity" class="w-full border rounded-lg px-3 py-2">
-                    <option value="1">1 koli</option>
-                    <option value="2">2 koli</option>
-                    <option value="3">3 koli</option>
-                    <option value="4">4 koli</option>
-                    <option value="5">5 koli</option>
-                    <option value="6">6 koli</option>
-                    <option value="7">7 koli</option>
-                    <option value="8">8 koli</option>
-                    <option value="9">9 koli</option>
-                    <option value="10">10 koli</option>
+                    <option value="1">1 box</option>
+                    <option value="2">2 box</option>
+                    <option value="3">3 box</option>
+                    <option value="4">4 box</option>
+                    <option value="5">5 box</option>
+                    <option value="6">6 box</option>
+                    <option value="7">7 box</option>
+                    <option value="8">8 box</option>
+                    <option value="9">9 box</option>
+                    <option value="10">10 box</option>
                 </select>
             </div>
             <div class="mb-4">

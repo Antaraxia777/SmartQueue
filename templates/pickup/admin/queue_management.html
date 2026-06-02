@@ -252,19 +252,33 @@
             if (result.success) {
                 fetchQueues();
             } else {
-                alert('Failed to cancel queue');
+                alert(result.error || 'Failed to cancel queue');
             }
         } catch (err) {
             alert('Error: ' + err);
         }
     }
 
-    // Assign queue (simple: update via API - Anda perlu membuat endpoint assign)
-    function assignQueue(queueId, counterName) {
-        // TODO: Implement endpoint untuk assign counter
-        alert(`Assign queue ${queueId} to counter ${counterName} (feature in development)`);
-        // Bisa dibuat endpoint /api/queue/assign/<id>/ dengan method POST
-        // Setelah berhasil, panggil fetchQueues()
+    // Assign queue via API
+    async function assignQueue(queueId, counterName) {
+        try {
+            const response = await fetch(`/api/queue/assign/${queueId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ counter: counterName })
+            });
+            const result = await response.json();
+            if (result.success) {
+                fetchQueues();
+            } else {
+                alert(result.error || 'Failed to assign queue');
+            }
+        } catch (err) {
+            alert('Error: ' + err);
+        }
     }
 
     // Helper escape HTML

@@ -167,12 +167,18 @@ def dashboard(request):
 @login_required
 def my_queue(request):
     queues = QueueEntry.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'pickup/my_queue.html', {'queues': queues})
+    return render(request, 'pickup/my_queue.html', {
+        'queues': queues,
+        'current_date': timezone.now(),
+    })
 
 @login_required
 def history(request):
     histories = QueueEntry.objects.filter(user=request.user, status='completed').order_by('-created_at')
-    return render(request, 'pickup/history.html', {'histories': histories})
+    return render(request, 'pickup/history.html', {
+        'histories': histories,
+        'current_date': timezone.now(),
+    })
 
 @login_required
 def settings_view(request):
@@ -187,7 +193,9 @@ def settings_view(request):
         else:
             messages.error(request, 'Nama tidak boleh kosong')
         return redirect('pickup:settings')
-    return render(request, 'pickup/settings.html')
+    return render(request, 'pickup/settings.html', {
+        'current_date': timezone.now(),
+    })
 
 @login_required
 def exit_wait(request, queue_id):
@@ -512,7 +520,7 @@ def queue_management(request):
 def queue_data_api(request):
     if not request.user.is_staff:
         return JsonResponse({'error': 'Unauthorized'}, status=403)
-    queues = QueueEntry.objects.select_related('user', 'schedule', 'assigned_counter').all().order_by('-created_at')
+    queues = QueueEntry.objects.select_related('user', 'schedule').all().order_by('-created_at')
     data = []
     for q in queues:
         data.append({
@@ -523,7 +531,6 @@ def queue_data_api(request):
             'status': q.status,
             'time': q.created_at.strftime('%H:%M'),
             'counter': q.counter_assigned or '-',
-            'counter_id': q.assigned_counter.id if q.assigned_counter else None,
         })
     return JsonResponse({'queues': data})
 
@@ -557,6 +564,14 @@ def queue_assign_api(request, queue_id):
             queue.counter_assigned = counter_name
             queue.status = 'called'
             queue.save()
+
+            # Update the selected counter model if it exists
+            counter = Counter.objects.filter(name=counter_name).first()
+            if counter:
+                counter.current_queue = queue
+                counter.status = 'active'
+                counter.save()
+
             return JsonResponse({'success': True})
         except QueueEntry.DoesNotExist:
             return JsonResponse({'error': 'Queue not found'}, status=404)

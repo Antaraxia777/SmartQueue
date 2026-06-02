@@ -1,20 +1,66 @@
-<!-- C:\queue_system\templates\pickup\my_queue.html -->
 {% extends 'pickup/base.html' %}
+{% load static %}
+
 {% block content %}
 <div class="flex">
-    <div class="w-64 bg-white shadow-lg min-h-screen p-6">[Sidebar content - sama seperti dashboard]</div>
-    <div class="flex-1 p-8">
-        <h1 class="text-3xl font-bold text-white mb-6">My Queue</h1>
+    <!-- Sidebar -->
+    {% include 'pickup/sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8 ml-64">
+        <div class="flex justify-between items-start mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-white">My Queue</h1>
+                <p class="text-white opacity-80" id="currentDate">{{ current_date|date:"l, F j, Y" }}</p>
+            </div>
+        </div>
+
+        <!-- Queue Table -->
         <div class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b">
+                <h2 class="text-lg font-bold text-gray-800">Queue History</h2>
+            </div>
             <table class="min-w-full">
-                <thead class="bg-gray-50"><tr><th class="px-6 py-3">Queue #</th><th>Status</th><th>Est. Wait</th><th>Counter</th><th>Created</th><th>Actions</th></tr></thead>
+                <thead class="bg-gray-50 border-b">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Queue #</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Est. Wait</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Counter</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Created</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
                 <tbody>
                     {% for q in queues %}
-                    <tr><td>{{ q.queue_number }}</td><td><span class="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">{{ q.status|title }}</span></td><td>{{ q.estimated_wait_minutes }} min</td><td>{{ q.counter_assigned|default:'-' }}</td><td>{{ q.created_at|date:"M d, H:i" }}</td><td>{% if q.status == 'waiting' %}<a href="{% url 'pickup:cancel_queue' q.id %}" class="text-red-600">Cancel</a>{% else %}-{% endif %}</td></tr>
-                    {% empty %}<tr><td colspan="6" class="text-center">No queues</td></tr>{% endfor %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="px-6 py-4 font-mono font-semibold text-indigo-600">{{ q.queue_number }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold {% if q.status == 'waiting' %}bg-yellow-100 text-yellow-700{% elif q.status == 'completed' %}bg-green-100 text-green-700{% elif q.status == 'cancelled' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ q.status|title }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-600">{{ q.estimated_wait_minutes }} min</td>
+                        <td class="px-6 py-4 text-gray-600">{{ q.counter_assigned|default:'-' }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ q.created_at|date:"M d, H:i" }}</td>
+                        <td class="px-6 py-4">
+                            {% if q.status == 'waiting' %}
+                            <a href="{% url 'pickup:cancel_queue' q.id %}" class="text-red-600 hover:text-red-800 font-medium text-sm">Cancel</a>
+                            {% else %}
+                            <span class="text-gray-400">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">No queues yet</td>
+                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
+
+        <div class="mt-6 text-center text-xs text-white opacity-60">© 2026 QueueFlow Inc.</div>
     </div>
 </div>
 {% endblock %}

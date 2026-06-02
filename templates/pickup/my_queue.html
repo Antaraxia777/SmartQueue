@@ -1,0 +1,20 @@
+<!-- C:\queue_system\templates\pickup\my_queue.html -->
+{% extends 'pickup/base.html' %}
+{% block content %}
+<div class="flex">
+    <div class="w-64 bg-white shadow-lg min-h-screen p-6">[Sidebar content - sama seperti dashboard]</div>
+    <div class="flex-1 p-8">
+        <h1 class="text-3xl font-bold text-white mb-6">My Queue</h1>
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="min-w-full">
+                <thead class="bg-gray-50"><tr><th class="px-6 py-3">Queue #</th><th>Status</th><th>Est. Wait</th><th>Counter</th><th>Created</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for q in queues %}
+                    <tr><td>{{ q.queue_number }}</td><td><span class="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">{{ q.status|title }}</span></td><td>{{ q.estimated_wait_minutes }} min</td><td>{{ q.counter_assigned|default:'-' }}</td><td>{{ q.created_at|date:"M d, H:i" }}</td><td>{% if q.status == 'waiting' %}<a href="{% url 'pickup:cancel_queue' q.id %}" class="text-red-600">Cancel</a>{% else %}-{% endif %}</td></tr>
+                    {% empty %}<tr><td colspan="6" class="text-center">No queues</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

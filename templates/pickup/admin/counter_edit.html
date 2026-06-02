@@ -1,0 +1,69 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2>Edit Counter</h2>
+        <p>Ubah data counter</p>
+    </div>
+    <div class="form-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Nama Counter <span class="required">*</span></label>
+                <input type="text" name="name" id="id_name" value="{{ counter.name }}" class="form-control" required>
+                <div class="help-text">Contoh: A, B, C, D (unik)</div>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Petugas</label>
+                <input type="text" name="staff_name" id="id_staff_name" value="{{ counter.staff_name|default:'' }}" class="form-control">
+                <div class="help-text">Nama petugas counter</div>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" id="id_status" class="form-control">
+                    <option value="active" {% if counter.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if counter.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    <option value="offline" {% if counter.status == 'offline' %}selected{% endif %}>Offline</option>
+                </select>
+                <div class="help-text">Active = beroperasi, Inactive = tidak aktif, Offline = offline</div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Rata-rata Waktu Proses (menit)</label>
+                    <input type="number" name="avg_processing_time" id="id_avg_processing_time" step="0.1" value="{{ counter.avg_processing_time|default:'0.0' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Tingkat Kepuasan (%)</label>
+                    <input type="number" name="satisfaction_rate" id="id_satisfaction_rate" step="0.1" value="{{ counter.satisfaction_rate|default:'0.0' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tingkat Pembatalan Antrian (%)</label>
+                    <input type="number" name="abandonment_rate" id="id_abandonment_rate" step="0.1" value="{{ counter.abandonment_rate|default:'0.0' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Total Diproses</label>
+                    <input type="number" name="total_processed" id="id_total_processed" value="{{ counter.total_processed|default:'0' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'pickup:counter_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Batal
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i> Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

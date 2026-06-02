@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - QueueFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin-style.css' %}">
+</head>
+<body>
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin User</h2>
+            <p>Super Admin</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="{% url 'pickup:admin_dashboard' %}" class="nav-item active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{% url 'pickup:queue_management' %}" class="nav-item">
+                <i class="fas fa-list-ul"></i> Queue Management
+            </a>
+            <a href="{% url 'pickup:pickup_data' %}" class="nav-item">
+                <i class="fas fa-box"></i> Pickup Data
+            </a>
+            <a href="{% url 'pickup:user_management' %}" class="nav-item">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="{% url 'pickup:reports' %}" class="nav-item">
+                <i class="fas fa-chart-line"></i> Reports
+            </a>
+            <a href="{% url 'pickup:counter_list' %}" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i> Manage Counter
+            </a>
+            <a href="{% url 'pickup:admin_create_schedule' %}" class="nav-item">
+                <i class="fas fa-calendar-plus"></i> Buat Schedule
+            </a>
+            <a href="{% url 'pickup:admin_send_notification' %}" class="nav-item">
+                <i class="fas fa-bell"></i> Kirim Notifikasi
+            </a>
+            <div class="logout">
+                <a href="{% url 'pickup:logout' %}" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Queue Dashboard</h1>
+            <div class="date">{{ current_date|date:"l, F j, Y" }} — Real-time overview</div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+            <div class="stat-card"><div class="number">{{ total_queues }}</div><div class="label"># Total Queues</div></div>
+            <div class="stat-card"><div class="number">~{{ completed_rate }}%</div><div class="label">Completion Rate</div></div>
+            <div class="stat-card"><div class="number">~{{ waiting_percent }}%</div><div class="label">Waiting</div></div>
+            <div class="stat-card"><div class="number">~{{ cancelled_percent }}%</div><div class="label">Cancelled</div></div>
+        </div>
+
+        <!-- Queue Activity Chart -->
+        <div class="chart-container">
+            <div class="chart-title">
+                <span>Queue Activity</span>
+                <div><span class="active-filter">Today</span> | Week | Month</div>
+            </div>
+            <div class="chart-bars">
+                {% for v in volume %}
+                <div style="flex:1; text-align:center;">
+                    <div class="bar" style="height: {{ v|add:10 }}px; background-color:#4f46e5;"></div>
+                    <div class="bar-label">{{ forloop.counter0|add:8 }}AM</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Two Columns: Activity Log & Queue Breakdown / Counter Status -->
+        <div class="two-columns">
+            <div class="card">
+                <div class="card-title">Activity Log</div>
+                {% for act in activities %}
+                <div class="activity-item">
+                    <div class="title">{{ act.queue_number }} 
+                        {% if act.status == 'completed' %}completed
+                        {% elif act.status == 'cancelled' %}cancelled
+                        {% else %}updated{% endif %}
+                    </div>
+                    <div class="meta">
+                        Counter {{ act.counter_assigned|default:'System' }} • 
+                        {{ act.updated_at|date:"g:i A" }}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="activity-item">No recent activity</div>
+                {% endfor %}
+                <div class="activate-warning">Go to Settings to activate Windows.</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Queue Breakdown</div>
+                <div class="counter-grid">
+                    <div>Completed: {{ breakdown.completed }}</div>
+                    <div>Waiting: {{ breakdown.waiting }}</div>
+                    <div>Active: {{ breakdown.active }}</div>
+                    <div>Cancelled: {{ breakdown.cancelled }}</div>
+                </div>
+
+                <!-- Counter Status - Enhanced Cards -->
+                <div class="card-title" style="margin-top:1rem;">Counter Status</div>
+                {% if counters %}
+                    <div class="counter-status-grid">
+                        {% for c in counters %}
+                        <div class="counter-card-enhanced">
+                            <div class="counter-card-header">
+                                <span class="counter-name-enhanced">Counter {{ c.name }}</span>
+                                <span class="counter-status-badge status-{{ c.status }}">
+                                    {{ c.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="counter-card-body">
+                                <div class="counter-info-row">
+                                    <span class="counter-info-label">Petugas:</span>
+                                    <span class="counter-info-value">{{ c.staff_name|default:"—" }}</span>
+                                </div>
+                                <div class="counter-info-row">
+                                    <span class="counter-info-label">Sedang melayani:</span>
+                                    <span class="counter-info-value">{{ c.current_queue.queue_number|default:"Tidak ada" }}</span>
+                                </div>
+                                
+                                <div class="counter-metrics">
+                                    {% if c.avg_processing_time > 0 %}
+                                    <div class="metric-item">
+                                        <span class="metric-label">Rata-rata proses:</span>
+                                        <span class="metric-value">{{ c.avg_processing_time }} menit 
+                                            <span class="trend-down">(-0.8)</span>
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if c.satisfaction_rate > 0 %}
+                                    <div class="metric-item">
+                                        <span class="metric-label">Kepuasan:</span>
+                                        <span class="metric-value">{{ c.satisfaction_rate }}% 
+                                            <span class="trend-up">(+1.5%)</span>
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if c.abandonment_rate > 0 %}
+                                    <div class="metric-item">
+                                        <span class="metric-label">Pembatalan antrian:</span>
+                                        <span class="metric-value">{{ c.abandonment_rate }}% 
+                                            <span class="trend-down">(-0.6%)</span>
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if c.total_processed > 0 %}
+                                    <div class="metric-item">
+                                        <span class="metric-label">Total diproses:</span>
+                                        <span class="metric-value">{{ c.total_processed }} 
+                                            <span class="trend-up">(+3 vs kemarin)</span>
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">Belum ada counter. <a href="{% url 'pickup:counter_list' %}">Buat counter</a> terlebih dahulu.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Queue Management Table (Preview) -->
+        <div class="table-container">
+            <div class="card-title">Queue Management <span style="float:right;">{{ queues|length }} of {{ total_queues }} queues shown</span></div>
+            </table>
+                <thead>
+                    <tr><th>QUEUE #</th><th>CUSTOMER</th><th>ITEM</th><th>STATUS</th><th>TIME</th><th>COUNTER</th><th>ACTIONS</th></tr>
+                </thead>
+                <tbody>
+                    {% for q in queues %}
+                    <tr>
+                        <td>{{ q.queue_number }}</td>
+                        <td>{{ q.user.get_full_name|default:q.user.username }}</td>
+                        <td>{{ q.schedule.item_name|default:'-'|truncatechars:20 }}</td>
+                        <td><span class="status-badge status-{{ q.status }}">{{ q.status|title }}</span></td>
+                        <td>{{ q.created_at|date:"g:i A" }}</td>
+                        <td>{{ q.counter_assigned|default:'—' }}</td>
+                        <td>{% if q.status == 'waiting' %}<a href="#" style="color:#dc2626;">Cancel</a>{% else %}-{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div style="margin-top:1rem; font-size:0.7rem; color:#6b7280;">Showing {{ queues|length }} entries</div>
+            <div class="activate-warning">Activate Windows<br>Go to Settings to activate Windows.</div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

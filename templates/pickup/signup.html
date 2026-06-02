@@ -1,0 +1,70 @@
+<!-- C:\queue_system\templates\pickup\signup.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - SmartQueue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/login-style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="login-wrapper">
+            <div class="info-panel">
+                <div>
+                    <h1>Welcome To SmartQueue</h1>
+                    <p class="tagline">Bergabunglah dan kelola antrian pengambilan barang dengan mudah.</p>
+                    <div class="feature-list">
+                        <div class="feature"><i class="fas fa-chart-line"></i><span>Pelacakan antrian real-time</span></div>
+                        <div class="feature"><i class="fas fa-box"></i><span>Manajemen pengambilan barang</span></div>
+                        <div class="feature"><i class="fas fa-users"></i><span>Dukungan multi-user</span></div>
+                        <div class="feature"><i class="fas fa-shield-alt"></i><span>Platform aman & terpercaya</span></div>
+                    </div>
+                </div>
+                <div class="trust-text">Sudah punya akun? <a href="{% url 'pickup:login' %}" style="color:white; text-decoration:underline;">Masuk di sini</a></div>
+            </div>
+
+            <div class="form-panel">
+                <div class="form-container">
+                    <h2>Buat Akun Baru</h2>
+                    <p class="subtitle">Daftar sekarang untuk mengelola antrian pickup</p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" action="{% url 'pickup:signup' %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <label>Email address</label>
+                            <input type="email" name="email" placeholder="anda@perusahaan.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" name="password" id="password" placeholder="Buat password" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Konfirmasi Password</label>
+                            <input type="password" name="password2" id="password2" placeholder="Ulangi password" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Daftar Sekarang</button>
+                    </form>
+
+                    <div class="divider"><span>atau</span></div>
+                    <a href="{% url 'pickup:login' %}" class="btn-outline">Kembali ke Halaman Login</a>
+
+                    <div class="demo-card">
+                        <p>Demo credentials</p>
+                        <p>Gunakan email dan password apapun untuk mencoba demo.<br>Go to Settings to activate Windows.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/login.js' %}"></script>
+</body>
+</html>

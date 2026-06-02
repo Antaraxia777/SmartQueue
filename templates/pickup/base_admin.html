@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - QueueFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin-style.css' %}">
+</head>
+<body>
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin User</h2>
+            <p>Super Admin</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="{% url 'pickup:admin_dashboard' %}" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{% url 'pickup:queue_management' %}" class="nav-item">
+                <i class="fas fa-list-ul"></i> Queue Management
+            </a>
+            <a href="{% url 'pickup:pickup_data' %}" class="nav-item">
+                <i class="fas fa-box"></i> Pickup Data
+            </a>
+            <a href="{% url 'pickup:user_management' %}" class="nav-item">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="{% url 'pickup:reports' %}" class="nav-item">
+                <i class="fas fa-chart-line"></i> Reports
+            </a>
+            <a href="{% url 'pickup:counter_list' %}" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i> Manage Counter
+            </a>
+             <a href="{% url 'pickup:admin_create_schedule' %}" class="nav-item">
+                <i class="fas fa-calendar-plus"></i> Schedule
+            </a>
+            <a href="{% url 'pickup:admin_send_notification' %}" class="nav-item">
+                <i class="fas fa-bell"></i> Notifikasi
+            <div class="logout">
+                <a href="{% url 'pickup:logout' %}" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+</div>
+</body>
+</html>

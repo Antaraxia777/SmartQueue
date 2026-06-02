@@ -1,0 +1,118 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="counter-container">
+    <!-- Header -->
+    <div class="counter-header">
+        <div class="counter-title">
+            <h1>Manajemen Counter</h1>
+            <p>Kelola daftar loket pelayanan, status, dan performa</p>
+        </div>
+        <a href="{% url 'pickup:counter_create' %}" class="btn-primary">
+            <i class="fas fa-plus-circle"></i> Tambah Counter
+        </a>
+    </div>
+
+    <!-- Statistik ringkasan (opsional, jika ada data) -->
+    {% if counters %}
+    <div class="stats-cards">
+        <div class="stat-card-mini" style="border-left-color: #6366f1;">
+            <div class="stat-info">
+                <div class="stat-label">Total Counter</div>
+                <div class="stat-number">{{ counters|length }}</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+        </div>
+        <div class="stat-card-mini" style="border-left-color: #10b981;">
+            <div class="stat-info">
+                <div class="stat-label">Aktif</div>
+                <div class="stat-number">{{ counters|length }}</div> <!-- nanti filter active -->
+            </div>
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+        </div>
+        <div class="stat-card-mini" style="border-left-color: #f59e0b;">
+            <div class="stat-info">
+                <div class="stat-label">Rata-rata Waktu</div>
+                <div class="stat-number">4.2 min</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+        </div>
+        <div class="stat-card-mini" style="border-left-color: #3b82f6;">
+            <div class="stat-info">
+                <div class="stat-label">Kepuasan</div>
+                <div class="stat-number">94%</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-smile"></i></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tabel Counter -->
+    <div class="counter-table-wrapper">
+        <table class="counter-table">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Petugas</th>
+                    <th>Status</th>
+                    <th>Rata-rata Waktu</th>
+                    <th>Kepuasan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in counters %}
+                <tr>
+                    <td>Counter {{ c.name }}</td>
+                    <td>{{ c.staff_name|default:"-" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ c.status }}">
+                            {{ c.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ c.avg_processing_time|default:"0.0" }} min</td>
+                    <td>{{ c.satisfaction_rate|default:"0" }}%</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'pickup:counter_edit' c.id %}" class="action-btn action-edit">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'pickup:counter_toggle' c.id %}" class="action-btn action-toggle">
+                                {% if c.status == 'active' %}
+                                    <i class="fas fa-pause-circle"></i> Nonaktifkan
+                                {% else %}
+                                    <i class="fas fa-play-circle"></i> Aktifkan
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'pickup:counter_delete' c.id %}" class="action-btn action-delete" onclick="return confirm('Yakin hapus?')">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="fas fa-inbox"></i><br>
+                        Belum ada counter. 
+                        <a href="{% url 'pickup:counter_create' %}" style="color:#6366f1;">Tambah counter pertama</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if counters %}
+        <div class="table-footer">
+            Menampilkan {{ counters|length }} counter
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Catatan -->
+    <div class="info-note">
+        <i class="fas fa-info-circle"></i>
+        Counter dengan status <strong>Aktif</strong> akan muncul di antrian dan dapat melayani pelanggan. Nonaktifkan counter yang sedang tidak beroperasi.
+    </div>
+</div>
+{% endblock %}

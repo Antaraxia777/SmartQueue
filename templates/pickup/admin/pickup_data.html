@@ -1,0 +1,153 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="queue-management-container">
+    <!-- Header -->
+    <div class="counter-header">
+        <div class="counter-title">
+            <h1>Pickup Data</h1>
+            <p>Real-time monitoring of all pickup schedules</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="auto-refresh-status text-xs text-gray-500">
+                <i class="fas fa-sync-alt"></i> Auto-refresh: <span id="refreshInterval">5</span>s
+            </div>
+            <button id="refreshBtn" class="btn-primary" style="padding:0.4rem 1rem;">
+                <i class="fas fa-sync-alt"></i> Refresh Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-status="all">All</button>
+        <button class="filter-tab" data-status="pending">Pending</button>
+        <button class="filter-tab" data-status="active">Active</button>
+        <button class="filter-tab" data-status="completed">Completed</button>
+        <button class="filter-tab" data-status="cancelled">Cancelled</button>
+    </div>
+
+    <!-- Table -->
+    <div class="counter-table-wrapper">
+        <div class="overflow-x-auto">
+            <table class="counter-table">
+                <thead>
+                    <tr>
+                        <th>Reference</th><th>Customer</th><th>Item</th><th>Location</th><th>Pickup Date</th><th>Time Window</th><th>Weight</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pickupTableBody">
+                    <tr><td colspan="9" class="empty-state">Loading pickups...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.5rem; }
+.filter-tab { background: transparent; border: none; padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 500; color: #6b7280; cursor: pointer; transition: all 0.2s; }
+.filter-tab:hover { background: #f3f4f6; color: #1f2937; }
+.filter-tab.active { background: #e0e7ff; color: #4338ca; }
+.action-btn-group { display: flex; gap: 0.4rem; }
+.status-update-btn { padding: 0.2rem 0.6rem; border-radius: 0.3rem; font-size: 0.7rem; cursor: pointer; border: none; background: #e0e7ff; color: #4338ca; }
+.status-update-btn:hover { background: #c7d2fe; }
+</style>
+
+<script>
+let currentFilter = 'all';
+let autoInterval;
+
+async function fetchPickups() {
+    try {
+        const response = await fetch('{% url "pickup:pickup_data_api" %}');
+        const data = await response.json();
+        renderTable(data.pickups);
+    } catch(err) {
+        console.error(err);
+        document.getElementById('pickupTableBody').innerHTML = '<tr><td colspan="9" class="empty-state">Error loading data</td></tr>';
+    }
+}
+
+function renderTable(pickups) {
+    let filtered = pickups;
+    if (currentFilter !== 'all') {
+        filtered = pickups.filter(p => p.status === currentFilter);
+    }
+    const tbody = document.getElementById('pickupTableBody');
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No pickups found</td></tr>';
+        return;
+    }
+    let html = '';
+    filtered.forEach(p => {
+        let statusClass = '';
+        if (p.status === 'pending') statusClass = 'status-waiting';
+        else if (p.status === 'active') statusClass = 'status-active';
+        else if (p.status === 'completed') statusClass = 'status-completed';
+        else if (p.status === 'cancelled') statusClass = 'status-cancelled';
+        html += `<tr>
+            <td class="font-mono">${escapeHtml(p.reference)}</td>
+            <td>${escapeHtml(p.customer)}</td>
+            <td>${escapeHtml(p.item_name)}</td>
+            <td>${escapeHtml(p.location)}</td>
+            <td>${p.pickup_date}</td>
+            <td>${p.time_window}</td>
+            <td>${p.weight} kg</td>
+            <td><span class="status-badge ${statusClass}">${p.status}</span></td>
+            <td class="action-btn-group">
+                <select class="status-update-btn" data-id="${p.id}" style="background:white; border:1px solid #ccc; padding:0.2rem 0.4rem;">
+                    <option value="">Change status</option>
+                    <option value="pending">Pending</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+    // Attach change event to selects
+    document.querySelectorAll('.status-update-btn').forEach(select => {
+        select.addEventListener('change', async function(e) {
+            const newStatus = this.value;
+            if (!newStatus) return;
+            const pickupId = this.dataset.id;
+            try {
+                const response = await fetch(`/api/pickup/update/${pickupId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    fetchPickups();
+                } else {
+                    alert('Failed to update status');
+                }
+            } catch(err) { alert('Error: ' + err); }
+            this.value = '';
+        });
+    });
+}
+
+function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+function getCookie(name) { let cookieValue=null; if(document.cookie && document.cookie!==''){ const cookies=document.cookie.split(';'); for(let i=0;i<cookies.length;i++){ const cookie=cookies[i].trim(); if(cookie.substring(0,name.length+1)===(name+'=')){ cookieValue=decodeURIComponent(cookie.substring(name.length+1)); break; } } } return cookieValue; }
+
+document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        currentFilter = this.dataset.status;
+        fetchPickups();
+    });
+});
+document.getElementById('refreshBtn').addEventListener('click', () => fetchPickups());
+autoInterval = setInterval(fetchPickups, 5000);
+fetchPickups();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+jalankan perintah ini di terminal :
+python manage.py makemigrations                                                                 
+python manage.py migrate
+python manage.py createsuperuser  
+
+menjalankan project : 
+python manage.py runserver
+jika tidak bisa, kita coba ganti portnya
+python manage.py runserver 2000    
+
+i hope is work 

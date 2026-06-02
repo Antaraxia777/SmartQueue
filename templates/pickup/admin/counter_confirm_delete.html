@@ -1,0 +1,34 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="form-container" style="max-width: 500px;">
+    <div class="form-header">
+        <h2>Hapus Counter</h2>
+        <p>Konfirmasi penghapusan counter</p>
+    </div>
+    <div class="form-body">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #dc2626; margin-bottom: 0.5rem;"></i>
+            <p style="font-size: 1rem; margin-bottom: 0.5rem;">
+                Yakin ingin menghapus Counter <strong>{{ counter.name }}</strong>?
+            </p>
+            <p style="font-size: 0.8rem; color: #6b7280;">
+                Tindakan ini tidak dapat dibatalkan.
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions" style="justify-content: center;">
+                <a href="{% url 'pickup:counter_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Batal
+                </a>
+                <button type="submit" class="btn-save" style="background: #dc2626;">
+                    <i class="fas fa-trash-alt"></i> Ya, Hapus
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

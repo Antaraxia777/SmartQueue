@@ -1,0 +1,380 @@
+/* C:\queue_system\static\css\dashboard-style.css */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* Layout utama */
+.dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: white;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6366f1, #9333ea);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.nav-menu {
+    flex: 1;
+    padding: 1.5rem 1rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.5rem;
+    color: #4b5563;
+    text-decoration: none;
+    transition: all 0.2s;
+    margin-bottom: 0.3rem;
+}
+
+.nav-item i {
+    width: 1.25rem;
+    font-size: 1rem;
+}
+
+.nav-item:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.nav-item.active {
+    background: #ede9fe;
+    color: #6d28d9;
+    font-weight: 500;
+}
+
+.sidebar-footer {
+    padding: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    color: #dc2626;
+    text-decoration: none;
+    border-radius: 0.5rem;
+}
+
+.logout-btn:hover {
+    background: #fee2e2;
+}
+
+/* Main content */
+.main-content {
+    flex: 1;
+    margin-left: 260px;
+    padding: 1.5rem;
+}
+
+/* Header area */
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.2rem;
+}
+
+.page-header .date {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+}
+
+.page-header .greeting {
+    color: white;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+}
+
+/* Stats cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #4f46e5;
+    line-height: 1.2;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+}
+
+.stat-trend {
+    font-size: 0.7rem;
+    margin-top: 0.3rem;
+}
+
+.stat-trend.up {
+    color: #10b981;
+}
+
+.stat-trend.down {
+    color: #ef4444;
+}
+
+/* 2 kolom utama */
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.8rem;
+}
+
+/* Kartu umum */
+.card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.2rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+    border-left: 4px solid #8b5cf6;
+    padding-left: 0.75rem;
+}
+
+/* Active queue */
+.queue-number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    font-family: monospace;
+    color: #4f46e5;
+    margin-bottom: 0.8rem;
+}
+
+.progress-label {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin-bottom: 0.2rem;
+}
+
+.progress-bar-bg {
+    background: #e5e7eb;
+    border-radius: 999px;
+    height: 0.5rem;
+    overflow: hidden;
+    margin: 0.5rem 0;
+}
+
+.progress-fill {
+    background: #4f46e5;
+    height: 100%;
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #4b5563;
+    margin-bottom: 1rem;
+}
+
+.queue-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.queue-action-btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.wait-time {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.exit-wait {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.counter {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* Schedule info */
+.schedule-item {
+    margin-bottom: 0.8rem;
+}
+
+.schedule-label {
+    font-size: 0.7rem;
+    color: #6b7280;
+}
+
+.schedule-value {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.ref-code {
+    font-family: monospace;
+    font-size: 0.8rem;
+    background: #f3f4f6;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    display: inline-block;
+}
+
+/* Notifikasi */
+.notif-item {
+    border-bottom: 1px solid #f3f4f6;
+    padding: 0.7rem 0;
+}
+
+.notif-item:last-child {
+    border-bottom: none;
+}
+
+.notif-message {
+    font-size: 0.8rem;
+    color: #1f2937;
+}
+
+.notif-time {
+    font-size: 0.65rem;
+    color: #9ca3af;
+    margin-top: 0.2rem;
+}
+
+/* Tabel history */
+.history-table {
+    width: 100%;
+    font-size: 0.75rem;
+}
+
+.history-table th {
+    text-align: left;
+    padding: 0.5rem 0;
+    color: #6b7280;
+    font-weight: 500;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.history-table td {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.status-badge {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.view-all-link {
+    font-size: 0.7rem;
+    color: #8b5cf6;
+    text-decoration: none;
+    float: right;
+}
+
+/* Footer */
+.footer-note {
+    text-align: center;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .sidebar {
+        width: 70px;
+    }
+    .sidebar-header .logo, .nav-item span, .sidebar-footer .logout-btn span {
+        display: none;
+    }
+    .nav-item {
+        justify-content: center;
+    }
+    .main-content {
+        margin-left: 70px;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+}

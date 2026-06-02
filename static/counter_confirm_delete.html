@@ -1,0 +1,14 @@
+{% extends 'pickup/base_admin.html' %}
+{% block content %}
+<div class="container mx-auto p-6 max-w-md">
+    <div class="bg-white p-6 rounded shadow">
+        <h1 class="text-xl font-bold mb-4">Hapus Counter</h1>
+        <p>Yakin ingin menghapus Counter {{ counter.name }}?</p>
+        <form method="post" class="mt-4 flex gap-2">
+            {% csrf_token %}
+            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Ya, Hapus</button>
+            <a href="{% url 'pickup:counter_list' %}" class="bg-gray-500 text-white px-4 py-2 rounded">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

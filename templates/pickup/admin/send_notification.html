@@ -1,0 +1,43 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="counter-container">
+    <div class="counter-header">
+        <div class="counter-title">
+            <h1>Kirim Notifikasi ke User</h1>
+            <p>Kirim pesan notifikasi ke satu user atau semua user</p>
+        </div>
+    </div>
+
+    <div class="form-container" style="max-width: 600px;">
+        <div class="form-header">
+            <h2>Form Notifikasi</h2>
+            <p>Isi pesan yang akan dikirim</p>
+        </div>
+        <div class="form-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Pilih User <span class="required">*</span></label>
+                    <select name="user" required class="form-control">
+                        <option value="all">-- Semua User --</option>
+                        {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.username }} ({{ u.email }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="help-text">Pilih "Semua User" untuk mengirim ke semua pengguna.</div>
+                </div>
+                <div class="form-group">
+                    <label>Pesan Notifikasi <span class="required">*</span></label>
+                    <textarea name="message" rows="5" required placeholder="Tulis pesan notifikasi di sini..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <a href="{% url 'pickup:admin_dashboard' %}" class="btn-cancel">Batal</a>
+                    <button type="submit" class="btn-save">Kirim Notifikasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

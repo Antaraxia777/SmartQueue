@@ -1,0 +1,18 @@
+<!-- C:\queue_system\templates\pickup\history.html -->
+{% extends 'pickup/base.html' %}
+{% block content %}
+<div class="flex">[Sidebar sama]</div>
+<div class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-white mb-6">Pickup History</h1>
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <table class="min-w-full">
+            <thead><tr><th>Queue #</th><th>Item</th><th>Pickup Date</th><th>Time Window</th><th>Weight</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for q in histories %}
+                <tr><td>{{ q.queue_number }}</td><td>{{ q.schedule.item_name|default:'N/A' }}</td><td>{{ q.schedule.pickup_date|date:"M d, Y" }}</td><td>{{ q.schedule.time_window }}</td><td>{{ q.schedule.weight|default:'--' }} kg</td><td><span class="bg-green-100 text-green-700 rounded-full px-2 py-1 text-xs">Completed</span></td></tr>
+                {% empty %}<tr><td colspan="6">No history</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

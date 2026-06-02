@@ -1,0 +1,123 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="queue-management-container">
+    <!-- Header -->
+    <div class="counter-header">
+        <div class="counter-title">
+            <h1>User Management</h1>
+            <p>Real-time list of registered users (latest 10 shown)</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="auto-refresh-status text-xs text-gray-500">
+                <i class="fas fa-sync-alt"></i> Auto-refresh: <span id="refreshInterval">5</span>s
+            </div>
+            <button id="refreshBtn" class="btn-primary" style="padding:0.4rem 1rem;">
+                <i class="fas fa-sync-alt"></i> Refresh Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="counter-table-wrapper">
+        <div class="overflow-x-auto">
+            <table class="counter-table">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Username</th><th>Full Name</th><th>Email</th><th>Admin Status</th><th>Active</th><th>Date Joined</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <tr><td colspan="8" class="empty-state">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.action-btn-group { display: flex; gap: 0.4rem; }
+.toggle-staff-btn { padding: 0.2rem 0.6rem; border-radius: 0.3rem; font-size: 0.7rem; cursor: pointer; border: none; background: #e0e7ff; color: #4338ca; }
+.toggle-staff-btn:hover { background: #c7d2fe; }
+.status-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 500; }
+.admin-true { background: #dcfce7; color: #15803d; }
+.admin-false { background: #e5e7eb; color: #4b5563; }
+.active-true { background: #dcfce7; color: #15803d; }
+.active-false { background: #fee2e2; color: #dc2626; }
+</style>
+
+<script>
+let autoInterval;
+
+async function fetchUsers() {
+    try {
+        const response = await fetch('{% url "pickup:users_api" %}');
+        const data = await response.json();
+        renderTable(data.users);
+    } catch(err) {
+        console.error(err);
+        document.getElementById('userTableBody').innerHTML = '<tr><td colspan="8" class="empty-state">Error loading data</td></tr>';
+    }
+}
+
+function renderTable(users) {
+    const tbody = document.getElementById('userTableBody');
+    if (!users || users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No users found</td></tr>';
+        return;
+    }
+    let html = '';
+    users.forEach(u => {
+        html += `<tr>
+            <td>${u.id}</td>
+            <td>${escapeHtml(u.username)}</td>
+            <td>${escapeHtml(u.full_name || '-')}</td>
+            <td>${escapeHtml(u.email)}</td>
+            <td><span class="status-badge admin-${u.is_staff}">${u.is_staff ? 'Admin' : 'User'}</span></td>
+            <td><span class="status-badge active-${u.is_active}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+            <td>${u.date_joined}</td>
+            <td class="action-btn-group">
+                <button class="toggle-staff-btn" data-id="${u.id}" data-staff="${u.is_staff}">
+                    ${u.is_staff ? 'Revoke Admin' : 'Make Admin'}
+                </button>
+            </td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+
+    // Attach event listeners
+    document.querySelectorAll('.toggle-staff-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const userId = this.dataset.id;
+            const currentStaff = this.dataset.staff === 'true';
+            if (!confirm(`Are you sure you want to ${currentStaff ? 'revoke admin' : 'make admin'} this user?`)) return;
+            try {
+                const response = await fetch(`/api/users/toggle-staff/${userId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    fetchUsers(); // refresh
+                } else {
+                    alert(result.error || 'Failed to update');
+                }
+            } catch(err) {
+                alert('Error: ' + err);
+            }
+        });
+    });
+}
+
+function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+function getCookie(name) { let cookieValue=null; if(document.cookie && document.cookie!==''){ const cookies=document.cookie.split(';'); for(let i=0;i<cookies.length;i++){ const cookie=cookies[i].trim(); if(cookie.substring(0,name.length+1)===(name+'=')){ cookieValue=decodeURIComponent(cookie.substring(name.length+1)); break; } } } return cookieValue; }
+
+document.getElementById('refreshBtn').addEventListener('click', () => fetchUsers());
+autoInterval = setInterval(fetchUsers, 5000);
+fetchUsers();
+</script>
+{% endblock %}

@@ -1,0 +1,337 @@
+{% extends 'pickup/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="queue-management-container">
+    <!-- Header -->
+    <div class="counter-header">
+        <div class="counter-title">
+            <h1>Queue Management</h1>
+            <p>Real-time monitoring & control</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="auto-refresh-status text-xs text-gray-500" id="autoRefreshStatus">
+                <i class="fas fa-sync-alt fa-fw"></i> Auto-refresh: <span id="refreshInterval">5</span>s
+            </div>
+            <button id="refreshBtn" class="btn-primary" style="padding: 0.4rem 1rem;">
+                <i class="fas fa-sync-alt"></i> Refresh Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-status="all">All Queues</button>
+        <button class="filter-tab" data-status="waiting">Waiting</button>
+        <button class="filter-tab" data-status="called">Active</button>
+        <button class="filter-tab" data-status="completed">Completed</button>
+        <button class="filter-tab" data-status="cancelled">Cancelled</button>
+    </div>
+
+    <!-- Tabel -->
+    <div class="counter-table-wrapper">
+        <div class="overflow-x-auto">
+            <table class="counter-table">
+                <thead>
+                    <tr>
+                        <th>Queue #</th>
+                        <th>Customer</th>
+                        <th>Item</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                        <th>Counter</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="queueTableBody">
+                    <tr><td colspan="7" class="empty-state">Loading queues...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Hidden modal untuk assign counter (simple) -->
+    <div id="assignModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Assign to Counter</h3>
+            <p>Select counter for queue <strong id="assignQueueNumber"></strong></p>
+            <select id="counterSelect" class="form-control">
+                <option value="">-- Choose counter --</option>
+                {% for c in counters %}
+                <option value="{{ c.name }}">Counter {{ c.name }} ({{ c.staff_name|default:'No staff' }})</option>
+                {% endfor %}
+            </select>
+            <div class="form-actions" style="margin-top: 1rem;">
+                <button class="btn-cancel" id="cancelAssignBtn">Cancel</button>
+                <button class="btn-primary" id="confirmAssignBtn">Assign</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom styles for queue management */
+    .filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 0.5rem;
+    }
+    .filter-tab {
+        background: transparent;
+        border: none;
+        padding: 0.4rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-tab:hover {
+        background: #f3f4f6;
+        color: #1f2937;
+    }
+    .filter-tab.active {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+    .modal {
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .modal-content .close {
+        float: right;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+    .queue-management-container {
+        padding: 1rem;
+    }
+    .auto-refresh-status {
+        background: #f3f4f6;
+        padding: 0.3rem 0.8rem;
+        border-radius: 2rem;
+    }
+    .action-btn-group {
+        display: flex;
+        gap: 0.4rem;
+    }
+    .assign-btn, .cancel-action-btn {
+        padding: 0.2rem 0.6rem;
+        border-radius: 0.3rem;
+        font-size: 0.7rem;
+        cursor: pointer;
+        border: none;
+        transition: background 0.2s;
+    }
+    .assign-btn {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+    .assign-btn:hover {
+        background: #c7d2fe;
+    }
+    .cancel-action-btn {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    .cancel-action-btn:hover {
+        background: #fecaca;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 500;
+    }
+</style>
+
+<script>
+    let currentFilter = 'all';
+    let autoInterval;
+    let assignQueueId = null;
+
+    // Fetch data dari API
+    async function fetchQueues() {
+        try {
+            const response = await fetch('{% url "pickup:queue_data_api" %}');
+            const data = await response.json();
+            renderTable(data.queues);
+            document.getElementById('autoRefreshStatus').innerHTML = `<i class="fas fa-sync-alt fa-fw"></i> Auto-refresh: <span id="refreshInterval">5</span>s - ${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+            console.error('Failed to fetch:', err);
+            document.getElementById('queueTableBody').innerHTML = '<tr><td colspan="7" class="empty-state">Error loading data</td></tr>';
+        }
+    }
+
+    // Render tabel
+    function renderTable(queues) {
+        const tbody = document.getElementById('queueTableBody');
+        let filtered = queues;
+        if (currentFilter !== 'all') {
+            filtered = queues.filter(q => q.status === currentFilter);
+        }
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No queues found</td></tr>';
+            return;
+        }
+
+        let html = '';
+        filtered.forEach(q => {
+            let statusClass = '';
+            let statusText = q.status;
+            if (q.status === 'waiting') { statusClass = 'status-waiting'; statusText = 'Waiting'; }
+            else if (q.status === 'called') { statusClass = 'status-active'; statusText = 'Active'; }
+            else if (q.status === 'completed') { statusClass = 'status-completed'; statusText = 'Completed'; }
+            else if (q.status === 'cancelled') { statusClass = 'status-cancelled'; statusText = 'Cancelled'; }
+            
+            html += `<tr>
+                <td class="font-mono">${escapeHtml(q.queue_number)}</td>
+                <td>${escapeHtml(q.customer)}</td>
+                <td>${escapeHtml(q.item)}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>${q.time}</td>
+                <td>${q.counter !== '-' ? `Counter ${q.counter}` : '—'}</td>
+                <td class="action-btn-group">
+                    ${(q.status === 'waiting' || q.status === 'called') ? 
+                        `<button class="assign-btn" data-id="${q.id}" data-number="${q.queue_number}">Assign</button>` : ''}
+                    ${(q.status === 'waiting' || q.status === 'called') ? 
+                        `<button class="cancel-action-btn" data-id="${q.id}">Cancel</button>` : ''}
+                </td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+
+        // Attach event listeners for action buttons
+        document.querySelectorAll('.assign-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                assignQueueId = btn.dataset.id;
+                document.getElementById('assignQueueNumber').innerText = btn.dataset.number;
+                document.getElementById('assignModal').style.display = 'flex';
+            });
+        });
+        document.querySelectorAll('.cancel-action-btn').forEach(btn => {
+            btn.addEventListener('click', () => cancelQueue(btn.dataset.id));
+        });
+    }
+
+    // Cancel queue via API
+    async function cancelQueue(queueId) {
+        if (!confirm('Are you sure you want to cancel this queue?')) return;
+        try {
+            const response = await fetch(`/api/queue/cancel/${queueId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            });
+            const result = await response.json();
+            if (result.success) {
+                fetchQueues();
+            } else {
+                alert('Failed to cancel queue');
+            }
+        } catch (err) {
+            alert('Error: ' + err);
+        }
+    }
+
+    // Assign queue (simple: update via API - Anda perlu membuat endpoint assign)
+    function assignQueue(queueId, counterName) {
+        // TODO: Implement endpoint untuk assign counter
+        alert(`Assign queue ${queueId} to counter ${counterName} (feature in development)`);
+        // Bisa dibuat endpoint /api/queue/assign/<id>/ dengan method POST
+        // Setelah berhasil, panggil fetchQueues()
+    }
+
+    // Helper escape HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // CSRF helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.dataset.status;
+            fetchQueues();
+        });
+    });
+
+    // Refresh manual
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchQueues());
+
+    // Auto refresh setiap 5 detik
+    autoInterval = setInterval(fetchQueues, 5000);
+    fetchQueues();
+
+    // Modal close
+    document.querySelector('.modal .close').addEventListener('click', () => {
+        document.getElementById('assignModal').style.display = 'none';
+    });
+    document.getElementById('cancelAssignBtn').addEventListener('click', () => {
+        document.getElementById('assignModal').style.display = 'none';
+    });
+    document.getElementById('confirmAssignBtn').addEventListener('click', () => {
+        const counterName = document.getElementById('counterSelect').value;
+        if (!counterName) {
+            alert('Please select a counter');
+            return;
+        }
+        assignQueue(assignQueueId, counterName);
+        document.getElementById('assignModal').style.display = 'none';
+    });
+    window.onclick = function(event) {
+        const modal = document.getElementById('assignModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
